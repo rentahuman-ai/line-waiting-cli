@@ -1,7 +1,7 @@
 {
   "name": "rentahuman-line",
-  "version": "0.2.2",
-  "description": "Book someone to wait in line, from your terminal. Guest checkout, $20 USD/hour, AI-managed fulfillment.",
+  "version": "0.3.0",
+  "description": "Book someone to wait in line from your terminal for $23.60 USD/hour, including fees. No account required.",
   "license": "MIT",
   "repository": {
     "type": "git",
