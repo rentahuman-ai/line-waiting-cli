@@ -1,10 +1,10 @@
 # RentAHuman Line Waiting
 
-Book someone to wait in line from your terminal. **$20 USD/hour total**, including platform fees. No login, subscription, or API key. Pay once through hosted Stripe Checkout, then AI recruits a worker, reviews their work, and releases payment.
+Book someone to wait in line from your terminal. **$23.60 USD/hour total**, including service fees. No login, subscription, or API key. Pay once through hosted Stripe Checkout. Your booking is posted as a RentAHuman bounty: AI screens the applicants, reviews the finished work, and then the payment is released.
 
 Available in **New York City, Vancouver, Los Angeles, San Francisco, and Toronto**. Other cities are available **by request** and are not charged automatically.
 
-For pricing, supported locations, venue rules, and booking options, see the [RentAHuman line-standing service](https://rentahuman.ai/services/line-standing).
+Prefer a browser? The same service can be booked at https://rentahuman.ai/services/line-standing.
 
 ## Run
 
@@ -24,7 +24,7 @@ rentahuman-line cities
 rentahuman-line book
 ```
 
-The CLI prompts for the city, venue, street address, date, local start time, duration, contact details, and handoff instructions. Enter a date like `Saturday Sep 12th`, `September 12`, `2026-10-01`, or `tomorrow`, then a time like `9am` or `2:30pm`. The CLI handles the city's timezone automatically, even if your computer is in another timezone. It shows the local schedule and exact quote before preparing checkout. If an entered date or time is invalid, you can correct it without re-entering the venue. Open the returned payment link and pay. Then run `rentahuman-line status` to check payment, worker confirmation, and the AI report.
+The CLI prompts for the city, venue, street address, date, local start time, duration, contact details, and handoff instructions. Enter a date like `Saturday Sep 12th`, `September 12`, `2026-10-01`, or `tomorrow`, then a time like `9am` or `2:30pm`. The CLI handles the city's timezone automatically, even if your computer is in another timezone. It shows the local schedule and exact quote before preparing checkout. If an entered date or time is invalid, you can correct it without re-entering the venue. Open the returned payment link and pay. Then run `rentahuman-line status` to check payment, worker confirmation, and any refund.
 
 ## Non-interactive booking
 
@@ -33,9 +33,9 @@ Choose a date **at least 12 hours in the future**, within 30 days. Pay at least 
 ```sh
 rentahuman-line book \
   --city nyc --venue "Your venue" --address "The venue's full street address" \
-  --date 2026-10-01 --time "9am" --hours 2 \
+  --date tomorrow --time "2pm" --hours 2 \
   --name "Alex" --email "alex@example.com" --phone "+12125551234" \
-  --handoff "I will meet you at the entrance at 11am. Call me 15 minutes before." \
+  --handoff "I will meet you at the entrance at 4pm. Call me 15 minutes before." \
   --yes --json
 ```
 
@@ -45,7 +45,7 @@ You can also use `--start "Saturday Sep 12th 1pm"`, `--start "2026-10-01 9am"`, 
 
 Daylight-saving changes are handled automatically. If a local time is skipped or occurs twice during a clock change, the CLI tells you to choose a different time instead of guessing. Existing `--start` timestamps with an explicit offset or `Z` remain supported for scripts and precise clock-change scheduling.
 
-Duration is 1–12 hours in half-hour increments. A two-hour booking costs **$40 USD total**. Worker compensation is displayed separately in the API quote; the included platform fee is deducted from the total. No purchases, tickets, or extra hours are authorized.
+Book 1–12 hours in 30-minute increments. Two hours cost **$47.20 USD**, including service fees. No purchases, tickets, or extra hours are authorized.
 
 ## Other cities
 
@@ -57,19 +57,25 @@ The CLI collects the same details and saves a request without payment. For anoth
 
 ## Private order files and retries
 
-Each order gets a random private token, saved with its details under `~/.config/rentahuman-line/orders/` (or `$XDG_CONFIG_HOME/rentahuman-line/orders/`). Files are created with owner-only permissions. Keep them private: possession grants access to that order's status and report. Tokens cannot access other marketplace accounts or orders.
+Each order gets a random private token, saved with its details under `~/.config/rentahuman-line/orders/` (or `$XDG_CONFIG_HOME/rentahuman-line/orders/`). Files are created with owner-only permissions. Keep them private: possession grants access to that order's status and chat. Tokens cannot access other marketplace accounts or orders.
 
 ```sh
 rentahuman-line status
+rentahuman-line orders
+rentahuman-line chat
+rentahuman-line chat "I'm 5 minutes from the entrance"
+rentahuman-line chat --watch
 rentahuman-line resume
 rentahuman-line status --order /path/to/order.json
 ```
 
-`resume` reuses the same immutable order and checkout, avoiding duplicate orders after a network failure. An expired checkout requires a new booking. An order file is never overwritten; use a new `--order` path for another order. Losing the file loses self-service access; contact support with your order ID.
+Once a worker confirms your booking, `rentahuman-line chat` reads their messages and attachment notices (with authenticated attachment paths in `--json`) and lets you reply from your terminal while they use regular RentAHuman chat. Sends retry automatically on transient errors; if delivery cannot be confirmed, re-run your send with the printed `--key` value to avoid duplicates. Messaging stays open for 24 hours after the booking completes and closes immediately if an assignment is cancelled or replaced.
+
+`orders` lists orders saved in the default directory. Use `--order` to select a specific file. If your connection drops, `resume` retries the same order without creating a duplicate. An expired checkout requires a new booking. An order file is never overwritten; use a new `--order` path for another order. Losing the file loses self-service access; contact support with your order ID.
 
 Payment starts recruiting and does not guarantee a worker has accepted. The status command shows confirmed workers. If nobody is confirmed by the scheduled start, recruitment stops and unused funds return to the original payment method. Work and payment disputes may require support review. Payments completed too late are refunded rather than creating a last-minute booking. Refund timing depends on Stripe and your bank.
 
-The venue must allow line holding and handoff. Customer contact details and handoff instructions are private to fulfillment, while the venue and task appear in a public worker bounty. Use `--notes` for additional private instructions. Do not include passwords, payment-card details, or identity documents.
+The venue must allow line holding and handoff. The venue, street address, and task are public. Your name, phone number, handoff instructions, and notes are shared with the hired worker. Use `--notes` for additional private instructions. Do not include passwords, payment-card details, or identity documents.
 
 ## Development
 
